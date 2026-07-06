@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit des départements — CEUM 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Inter',system-ui,sans-serif;background:#f5f4f0;color:#1a1a18;font-size:14px;line-height:1.5;min-height:100vh;}
+    .page{max-width:720px;margin:0 auto;padding:28px 20px 80px;}
+    .hcard{background:#eeecea;border:0.5px solid #e0ded7;border-radius:12px;padding:14px 18px;margin-bottom:18px;}
+    .ey{font-size:10px;font-weight:500;color:#8a8880;text-transform:uppercase;letter-spacing:.09em;margin-bottom:4px;}
+    .ht{font-size:16px;font-weight:500;color:#1a1a18;}
+
+    /* Progress */
+    .prg-wrap{margin-bottom:18px;}
+    .prg-bar{height:4px;background:#e8e6df;border-radius:2px;margin-bottom:10px;overflow:hidden;}
+    .prg-fill{height:100%;background:#1F3864;border-radius:2px;transition:width .3s ease;}
+    .prg-steps{display:flex;align-items:center;gap:0;margin-bottom:8px;}
+    .ps{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;background:#e8e6df;color:#8a8880;flex-shrink:0;transition:all .2s;}
+    .ps.on{background:#1F3864;color:#fff;}
+    .ps.done{background:#B8952A;color:#fff;}
+    .ps-line{flex:1;height:2px;background:#e8e6df;transition:background .2s;}
+    .ps-line.done{background:#B8952A;}
+    .prg-label{font-size:12px;font-weight:500;color:#1a1a18;}
+
+    /* Pages */
+    .fp{display:none;}
+    .fp.active{display:block;}
+    .card{background:#fff;border:0.5px solid #e8e6df;border-radius:12px;padding:16px 18px;margin-bottom:10px;}
+    .stitle{font-size:12px;font-weight:500;color:#1a1a18;margin-bottom:14px;}
+
+    /* Fields */
+    .f{margin-bottom:14px;}
+    .f:last-child{margin-bottom:0;}
+    .fl{font-size:12px;font-weight:500;color:#5f5e5a;margin-bottom:4px;display:block;}
+    .fh{font-size:11px;color:#8a8880;margin-bottom:8px;display:block;}
+    .req{color:#a32d2d;}
+    select,input[type=text],input[type=date]{width:100%;padding:8px 10px;border:0.5px solid #d3d1c7;border-radius:8px;font-family:inherit;font-size:13px;color:#1a1a18;background:#fff;outline:none;}
+    select:focus,input:focus,textarea:focus{border-color:#8a8880;}
+    textarea{width:100%;padding:8px 10px;border:0.5px solid #d3d1c7;border-radius:8px;font-family:inherit;font-size:13px;color:#1a1a18;background:#fff;outline:none;resize:vertical;}
+    input[type=number].ni{width:100%;font-size:18px;font-weight:500;text-align:center;padding:8px 4px;border:0.5px solid #d3d1c7;border-radius:8px;font-family:inherit;color:#1a1a18;background:#fff;outline:none;}
+    .err-msg{font-size:11px;color:#a32d2d;margin-top:5px;display:none;}
+
+    /* Examples */
+    .ex-box{background:#f5f4f0;border:0.5px solid #e8e6df;border-radius:8px;padding:10px 12px;margin-bottom:10px;}
+    .ex-label{font-size:10px;font-weight:500;color:#8a8880;text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px;}
+    .ex-item{font-size:12px;color:#5f5e5a;line-height:1.5;margin-bottom:5px;}
+    .ex-item:last-child{margin-bottom:0;}
+    .ex-item b{color:#1a1a18;}
+
+    /* Number grid */
+    .ng{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    .nl{font-size:11px;font-weight:500;color:#5f5e5a;margin-bottom:3px;}
+
+    /* Pills */
+    .pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+    .pill{border:0.5px solid #d3d1c7;background:#fff;padding:5px 12px;border-radius:20px;font-size:12px;color:#5f5e5a;cursor:pointer;font-family:inherit;}
+    .pill.on{background:#1a1a18;color:#fff;border-color:#1a1a18;}
+
+    /* Rating */
+    .rg{display:flex;gap:6px;margin-top:6px;}
+    .rb{width:36px;height:36px;border-radius:50%;border:0.5px solid #d3d1c7;background:#fff;font-size:13px;font-weight:500;color:#5f5e5a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:inherit;}
+    .rb.on{background:#1a1a18;color:#fff;border-color:#1a1a18;}
+
+    /* Calc */
+    .calc{display:flex;gap:12px;flex-wrap:wrap;padding:10px 14px;background:#f5f4f0;border-radius:8px;margin-top:10px;align-items:center;}
+    .ci{font-size:11px;color:#5f5e5a;}
+    .cv{font-size:16px;font-weight:500;color:#1a1a18;}
+    .etat{font-size:11px;font-weight:500;padding:2px 10px;border-radius:10px;}
+
+    /* Volunteer cards */
+    .vol-card{border:0.5px solid #e8e6df;border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#f5f4f0;}
+    .vol-top{display:flex;gap:8px;align-items:center;margin-bottom:6px;}
+    .vol-top input{flex:1;}
+    .vol-rm{width:28px;height:28px;border-radius:50%;border:0.5px solid #d3d1c7;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;color:#8a8880;font-size:16px;line-height:1;padding:0;font-family:inherit;}
+    .vol-rm:hover{border-color:#a32d2d;color:#a32d2d;}
+    .vol-bottom{display:flex;gap:8px;}
+    .vol-bottom select{flex:0 0 42%;}
+    .vol-bottom input{flex:1;min-width:0;}
+    .aisance-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid #f1efe8;}
+    .aisance-row:last-child{border-bottom:none;}
+    .aisance-label{flex:1;font-size:12px;color:#1a1a18;min-width:0;line-height:1.3;}
+
+    /* Navigation */
+    .navrow{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:12px;}
+    .navbtn{border:0.5px solid #d3d1c7;background:#fff;color:#5f5e5a;padding:10px 22px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;min-width:110px;}
+    .navbtn.p{background:#1a1a18;color:#fff;border-color:#1a1a18;}
+
+    /* Actions */
+    .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+    .ab{border:0.5px solid #d3d1c7;background:#fff;color:#5f5e5a;padding:8px 16px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;}
+    .ab.p{background:#1a1a18;color:#fff;border-color:#1a1a18;}
+
+    .conf-note{font-size:11px;color:#8a8880;font-style:italic;margin-top:6px;}
+    .footer{margin-top:28px;padding-top:14px;border-top:0.5px solid #e8e6df;font-size:11px;color:#b4b2a9;display:flex;justify-content:space-between;}
+
+    @media print{body{background:#fff;}.navrow,.acts{display:none!important;}.page{padding:16px;}}
+    @media(max-width:500px){.ng{grid-template-columns:1fr;}.navbtn{min-width:90px;padding:10px 12px;}}
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hcard">
+    <div class="ey">Complexe C.E.U.M &nbsp;&middot;&nbsp; Audits des départements &mdash; 2026</div>
+    <div class="ht">Bénévoles et outils de gestion</div>
+  </div>
+
+  <div class="prg-wrap">
+    <div class="prg-bar"><div class="prg-fill" id="pfill" style="width:16.7%"></div></div>
+    <div class="prg-steps">
+      <span class="ps on" data-n="1">1</span><span class="ps-line"></span>
+      <span class="ps" data-n="2">2</span><span class="ps-line"></span>
+      <span class="ps" data-n="3">3</span><span class="ps-line"></span>
+      <span class="ps" data-n="4">4</span><span class="ps-line"></span>
+      <span class="ps" data-n="5">5</span><span class="ps-line"></span>
+      <span class="ps" data-n="6">6</span>
+    </div>
+    <div class="prg-label" id="plabel">Étape 1 sur 6 &mdash; Identification</div>
+  </div>
+
+  <!-- ═══ PAGE 1 : IDENTIFICATION ═══ -->
+  <div class="fp active" id="fp1">
+    <div class="card">
+      <div class="stitle">Identification du responsable</div>
+      <div class="f">
+        <label class="fl" for="dept">Département / Ministère <span class="req">*</span></label>
+        <select id="dept">
+          <option value="">— Sélectionner votre département —</option>
+          <option>Accueil et intégration</option>
+          <option>Arts et médias</option>
+          <option>Évangélisation</option>
+          <option>Ministère pour jeunes-adultes</option>
+          <option>Ministère des suivis</option>
+          <option>Église des enfants</option>
+          <option>Église des adolescents</option>
+          <option>L'Équipe de louange</option>
+          <option>XTREEM</option>
+          <option>Le groupe d'intercession</option>
+          <option>L'équipe technique de son</option>
+          <option>Ministère des femmes de distinction</option>
+          <option>Hommes d'impact</option>
+          <option>La ligue santé</option>
+          <option>L'équipe de cuisine</option>
+          <option>Le protocole</option>
+          <option>L'équipe du nettoyage</option>
+          <option>Accueil des invités VIP</option>
+          <option>Accompagnement marital</option>
+          <option>Département de la coordination</option>
+          <option>Équipe de la sécurité</option>
+          <option>Diacres et diaconesses</option>
+          <option>Administration, secrétariat et comptabilité</option>
+        </select>
+        <div class="err-msg" id="err-dept">Veuillez sélectionner votre département.</div>
+      </div>
+      <div class="f">
+        <label class="fl" for="resp">Nom du responsable <span class="req">*</span></label>
+        <input type="text" id="resp" placeholder="Votre nom complet">
+        <div class="err-msg" id="err-resp">Veuillez entrer votre nom.</div>
+      </div>
+      <div class="f" style="margin-bottom:0;">
+        <label class="fl" for="dat">Date de complétion <span class="req">*</span></label>
+        <input type="date" id="dat">
+        <div class="err-msg" id="err-dat">Veuillez indiquer la date.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE 2 : DESCRIPTION DU DÉPARTEMENT ═══ -->
+  <div class="fp" id="fp2">
+    <div class="card">
+      <div class="stitle">Description de votre département</div>
+
+      <div class="f">
+        <label class="fl" for="mission">Mission de votre département <span class="req">*</span></label>
+        <span class="fh">En quelques phrases : à qui s'adresse votre département et quel besoin de l'église répond-il ?</span>
+        <div class="ex-box">
+          <div class="ex-label">Exemples pour vous guider</div>
+          <div class="ex-item"><b>Accueil et intégration :</b> « Notre département accueille chaque visiteur dès son arrivée, l'aide à se sentir chez lui et l'accompagne dans ses premières semaines pour qu'il trouve sa place dans notre famille. »</div>
+          <div class="ex-item"><b>Équipe de danse (ex : XTREEM) :</b> « Notre département offre un espace pour exprimer notre foi à travers la danse. Nous servons lors des cultes et événements spéciaux pour glorifier Dieu par l'art. »</div>
+        </div>
+        <textarea id="mission" rows="4" placeholder="Décrivez la mission de votre département en 2 à 4 phrases..."></textarea>
+        <div class="err-msg" id="err-mission">Ce champ est obligatoire — la description de votre mission est essentielle.</div>
+      </div>
+
+      <div class="f">
+        <label class="fl">Quand votre département est-il en service ?</label>
+        <span class="fh">Plusieurs choix possibles</span>
+        <div class="pills" id="pg-moments">
+          <button class="pill" type="button" onclick="toggleMulti('moments',this)">Tous les dimanches matin, pour l'Expérience CEUM</button>
+          <button class="pill" type="button" onclick="toggleMulti('moments',this)">Après le culte du dimanche</button>
+          <button class="pill" type="button" onclick="toggleMulti('moments',this)">Vendredi de gloire</button>
+          <button class="pill" type="button" onclick="toggleMulti('moments',this)">Lundi soir - Étude biblique</button>
+          <button class="pill" type="button" onclick="toggleMulti('moments',this)">Événements spéciaux uniquement</button>
+          <button class="pill" type="button" onclick="toggleMulti('moments',this)">Activités régulières hors des cultes</button>
+          <button class="pill" type="button" onclick="toggleMultiWithText('moments','moments-autre-txt',this)">Autres</button>
+        </div>
+        <textarea id="moments-autre-txt" style="display:none;margin-top:8px;" rows="2" placeholder="Précisez quand votre département est en service…"></textarea>
+      </div>
+
+      <div class="f">
+        <label class="fl" for="freqreu">Fréquence des réunions d'équipe</label>
+        <select id="freqreu">
+          <option value="">— Sélectionner —</option>
+          <option>Hebdomadaire</option>
+          <option>Bi-mensuelle</option>
+          <option>Mensuelle</option>
+          <option>Avant chaque événement seulement</option>
+          <option>Aucune réunion régulière actuellement</option>
+        </select>
+      </div>
+
+      <div class="f">
+        <label class="fl">Que se passe-t-il lors de vos réunions ?</label>
+        <span class="fh">Plusieurs choix possibles</span>
+        <div class="pills" id="pg-reucontenu">
+          <button class="pill" type="button" onclick="toggleMulti('reucontenu',this)">Prière et dévotion</button>
+          <button class="pill" type="button" onclick="toggleMulti('reucontenu',this)">Planification et organisation</button>
+          <button class="pill" type="button" onclick="toggleMulti('reucontenu',this)">Formation et développement</button>
+          <button class="pill" type="button" onclick="toggleMulti('reucontenu',this)">Retour sur les activités passées</button>
+          <button class="pill" type="button" onclick="toggleMulti('reucontenu',this)">Échanges fraternels</button>
+          <button class="pill" type="button" onclick="toggleMultiWithText('reucontenu','reucontenu-autre-txt',this)">Autre</button>
+        </div>
+        <textarea id="reucontenu-autre-txt" style="display:none;margin-top:8px;" rows="2" placeholder="Précisez…"></textarea>
+      </div>
+
+      <div class="f">
+        <label class="fl">Critères pour rejoindre votre département</label>
+        <span class="fh">Plusieurs choix possibles</span>
+        <div class="pills" id="pg-criteres">
+          <button class="pill" type="button" onclick="toggleMulti('criteres',this)">Aucun critère particulier</button>
+          <button class="pill" type="button" onclick="toggleMulti('criteres',this)">Être membre de l'église</button>
+          <button class="pill" type="button" onclick="toggleMulti('criteres',this)">Avoir suivi la formation des nouveaux membres</button>
+          <button class="pill" type="button" onclick="toggleMulti('criteres',this)">Avoir une compétence spécifique</button>
+          <button class="pill" type="button" onclick="toggleMulti('criteres',this)">Être recommandé par un responsable pastoral</button>
+          <button class="pill" type="button" onclick="toggleMulti('criteres',this)">Être baptisé d'eau</button>
+          <button class="pill" type="button" onclick="toggleMultiWithText('criteres','criteres-autre-txt',this)">Autre</button>
+        </div>
+        <textarea id="criteres-autre-txt" style="display:none;margin-top:8px;" rows="2" placeholder="Précisez le critère…"></textarea>
+      </div>
+
+      <div class="f">
+        <label class="fl" for="objectif">Objectif principal pour septembre 2026</label>
+        <span class="fh">Qu'est-ce que vous voulez avoir accompli ou amélioré d'ici fin septembre ?</span>
+        <textarea id="objectif" rows="2" placeholder="Votre objectif concret..."></textarea>
+      </div>
+
+      <div class="f">
+        <label class="fl">Besoins actuels du département</label>
+        <span class="fh">Plusieurs choix possibles</span>
+        <div class="pills" id="pg-besoinsdepart">
+          <button class="pill" type="button" onclick="toggleMulti('besoinsdepart',this)">Recrutement de bénévoles</button>
+          <button class="pill" type="button" onclick="toggleMulti('besoinsdepart',this)">Formation pour l'équipe</button>
+          <button class="pill" type="button" onclick="toggleMulti('besoinsdepart',this)">Équipement ou matériel</button>
+          <button class="pill" type="button" onclick="toggleMulti('besoinsdepart',this)">Soutien pastoral</button>
+          <button class="pill" type="button" onclick="toggleMulti('besoinsdepart',this)">Espace ou local</button>
+          <button class="pill" type="button" onclick="toggleMulti('besoinsdepart',this)">Outils numériques</button>
+          <button class="pill" type="button" onclick="toggleMulti('besoinsdepart',this)">Soutien financier</button>
+          <button class="pill" type="button" onclick="toggleMultiWithText('besoinsdepart','besoinsdepart-autre-txt',this)">Autre</button>
+        </div>
+        <textarea id="besoinsdepart-autre-txt" style="display:none;margin-top:8px;" rows="2" placeholder="Précisez le besoin…"></textarea>
+      </div>
+
+      <div class="f" style="margin-bottom:0;">
+        <label class="fl">Sous-responsable ou leader potentiel dans votre équipe</label>
+        <div class="pills" id="pg-sublead">
+          <button class="pill" type="button" onclick="pickSubleadPill('oui',this)">Oui, j'en ai un</button>
+          <button class="pill" type="button" onclick="pickSubleadPill('non',this)">Non</button>
+          <button class="pill" type="button" onclick="pickSubleadPill('potentiel',this)">J'en identifie un potentiel</button>
+          <button class="pill" type="button" onclick="pickSubleadPill('incertain',this)">Incertain</button>
+        </div>
+        <textarea id="sublead-oui-txt" style="display:none;margin-top:8px;" rows="2" placeholder="Spécifiez le nom et la fonction…"></textarea>
+        <textarea id="sublead-pot-txt" style="display:none;margin-top:8px;" rows="2" placeholder="Spécifiez le nom et la fonction envisagée…"></textarea>
+        <div class="conf-note">Information confidentielle — direction pastorale seulement.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE 3 : BÉNÉVOLES ═══ -->
+  <div class="fp" id="fp3">
+    <div class="card">
+      <div class="stitle">Liste nominative des bénévoles</div>
+      <span class="fh">Ajoutez chaque bénévole de votre département, actif ou non. Le total et le % actifs se calculent automatiquement.</span>
+      <div id="vol-list"></div>
+      <button class="pill" type="button" onclick="addVol()" style="margin-top:4px;">+ Ajouter un bénévole</button>
+      <div class="calc">
+        <div class="ci">Total&nbsp;<span class="cv" id="ctot">0</span></div>
+        <div class="ci">% actifs&nbsp;<span class="cv" id="cpct">&mdash;</span></div>
+        <span class="etat" id="cetat" style="background:#f1efe8;color:#5f5e5a;">&mdash;</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE 4 : OUTILS ET TECHNOLOGIES ═══ -->
+  <div class="fp" id="fp4">
+    <div class="card">
+      <div class="stitle">Outils et technologies utilisés</div>
+      <span class="fh">Comment votre département gère-t-il actuellement ses bénévoles et ses communications ?</span>
+
+      <div class="f">
+        <label class="fl" for="gestlist">Gestion de la liste des bénévoles</label>
+        <select id="gestlist">
+          <option value="">— Sélectionner —</option>
+          <option>Papier (cahier, fiches, etc.)</option>
+          <option>Fichier Excel ou Google Sheets</option>
+          <option>Breeze</option>
+          <option>Aucun système formel</option>
+        </select>
+        <input type="text" id="gestlist_outil" placeholder="Précisez le nom de tout autre système de gestion, si applicable" style="margin-top:6px;">
+      </div>
+
+      <div class="f">
+        <label class="fl">Communication avec l'équipe</label>
+        <span class="fh">Plusieurs choix possibles</span>
+        <div class="pills" id="pg-comm">
+          <button class="pill" type="button" onclick="toggleMulti('comm',this)">WhatsApp</button>
+          <button class="pill" type="button" onclick="toggleMulti('comm',this)">Messenger</button>
+          <button class="pill" type="button" onclick="toggleMulti('comm',this)">SMS</button>
+          <button class="pill" type="button" onclick="toggleMulti('comm',this)">Courriel</button>
+          <button class="pill" type="button" onclick="toggleMulti('comm',this)">Système BREEZE</button>
+          <button class="pill" type="button" onclick="toggleMulti('comm',this)">Appels téléphoniques</button>
+          <button class="pill" type="button" onclick="toggleMulti('comm',this)">En personne seulement</button>
+        </div>
+      </div>
+
+      <div class="f">
+        <label class="fl" for="planif">Planification des horaires et disponibilités</label>
+        <select id="planif">
+          <option value="">— Sélectionner —</option>
+          <option>Papier ou verbal</option>
+          <option>Calendrier partagé (Google, Outlook, etc.)</option>
+          <option>Breeze</option>
+          <option>Pas de planification formelle</option>
+        </select>
+        <input type="text" id="planif_outil" placeholder="Précisez le nom de l'outil, si applicable" style="margin-top:6px;">
+      </div>
+
+      <div class="f">
+        <label class="fl">Suivi de présence des bénévoles</label>
+        <div class="pills" id="pg-presence">
+          <button class="pill" type="button" onclick="pickPill('presence',this)">Système numérique formel</button>
+          <button class="pill" type="button" onclick="pickPill('presence',this)">Liste papier ou manuelle</button>
+          <button class="pill" type="button" onclick="pickPill('presence',this)">Aucun suivi</button>
+        </div>
+      </div>
+
+      <div class="f">
+        <label class="fl" for="autresout">Autres outils numériques utilisés dans votre département</label>
+        <span class="fh">Ex : logiciel de son/projection, app de don, groupe Facebook…</span>
+        <textarea id="autresout" rows="2" placeholder="Décrivez brièvement…"></textarea>
+      </div>
+
+      <div class="f" style="margin-bottom:0;">
+        <label class="fl">Aisance de chaque bénévole avec la technologie</label>
+        <span class="fh">1 = très peu à l'aise &nbsp;·&nbsp; 5 = très à l'aise. Les bénévoles inscrits à l'étape 3 apparaissent automatiquement ci-dessous.</span>
+        <div id="aisance-vol-rows" style="margin-top:8px;"></div>
+        <div class="calc" style="margin-top:10px;">
+          <div class="ci">Moyenne équipe&nbsp;<span class="cv" id="aisance-avg">&mdash;</span></div>
+          <span class="etat" id="aisance-etat" style="background:#f1efe8;color:#5f5e5a;">&mdash;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE 5 : POSTES ET ENGAGEMENT ═══ -->
+  <div class="fp" id="fp5">
+    <div class="card">
+      <div class="stitle">Postes et opportunités de croissance</div>
+      <div class="ng" style="margin-bottom:14px;">
+        <div>
+          <div class="nl">Combien y a-t-il de postes dans votre département ?</div>
+          <input class="ni" type="number" id="np" min="0" value="0">
+        </div>
+        <div>
+          <div class="nl">Dans ces postes, combien sont complètement vacants ?</div>
+          <input class="ni" type="number" id="nv" min="0" value="0">
+        </div>
+      </div>
+      <div class="f">
+        <label class="fl" for="vacl">Listez les postes vacants</label>
+        <textarea id="vacl" rows="3" placeholder="Ex : Accueil porte principale&#10;Sonorisation dimanche soir&#10;Projectionniste…"></textarea>
+      </div>
+      <div class="f" style="margin-bottom:0;">
+        <label class="fl" for="renfl">Postes en sous-effectif</label>
+        <span class="fh">Pourvu mais pas assez de bénévoles — précisez le déficit</span>
+        <textarea id="renfl" rows="3" placeholder="Ex : Garderie (2 bénévoles sur 4 requis)&#10;Caméra (1 sur 2 requis)…"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stitle">Niveau d'engagement</div>
+      <div class="f">
+        <label class="fl">Engagement général de l'équipe</label>
+        <span class="fh">1 = très faible &nbsp;·&nbsp; 5 = excellent</span>
+        <div class="rg" id="rg-eng">
+          <button class="rb" type="button" onclick="rate('eng',this)">1</button>
+          <button class="rb" type="button" onclick="rate('eng',this)">2</button>
+          <button class="rb" type="button" onclick="rate('eng',this)">3</button>
+          <button class="rb" type="button" onclick="rate('eng',this)">4</button>
+          <button class="rb" type="button" onclick="rate('eng',this)">5</button>
+        </div>
+      </div>
+      <div class="f">
+        <label class="fl">Nombre de bénévoles ayant manqué un service sans préavis (3 derniers mois)</label>
+        <div class="pills" id="pg-abs">
+          <button class="pill" type="button" onclick="pickPill('abs',this)">0 fois</button>
+          <button class="pill" type="button" onclick="pickPill('abs',this)">1 à 2 fois</button>
+          <button class="pill" type="button" onclick="pickPill('abs',this)">3 à 5 fois</button>
+          <button class="pill" type="button" onclick="pickPill('abs',this)">6 fois ou plus</button>
+        </div>
+      </div>
+      <div class="f">
+        <label class="fl">Bénévoles montrant des signes de désengagement ou à risque de départ</label>
+        <div class="pills" id="pg-risk">
+          <button class="pill" type="button" onclick="pickPill('risk',this)">Aucun</button>
+          <button class="pill" type="button" onclick="pickPill('risk',this)">1 à 2 personnes</button>
+          <button class="pill" type="button" onclick="pickPill('risk',this)">3 à 5 personnes</button>
+          <button class="pill" type="button" onclick="pickPill('risk',this)">Plus de 5</button>
+        </div>
+      </div>
+      <div class="f" style="margin-bottom:0;">
+        <label class="fl">Bénévoles prêts à prendre davantage de responsabilités</label>
+        <div class="pills" id="pg-pot">
+          <button class="pill" type="button" onclick="pickPill('pot',this)">Oui, plusieurs</button>
+          <button class="pill" type="button" onclick="pickPill('pot',this)">Oui, 1 ou 2</button>
+          <button class="pill" type="button" onclick="pickPill('pot',this)">Pas pour l'instant</button>
+          <button class="pill" type="button" onclick="pickPill('pot',this)">Incertain</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAGE 6 : BESOINS ET FINALISATION ═══ -->
+  <div class="fp" id="fp6">
+    <div class="card">
+      <div class="stitle">Besoins et priorités</div>
+      <div class="f">
+        <label class="fl" for="burg">Besoin le plus urgent</label>
+        <textarea id="burg" rows="2" placeholder="Quel recrutement est le plus critique à faire dès maintenant ?"></textarea>
+      </div>
+      <div class="f">
+        <label class="fl" for="bprof">Profils ou compétences recherchés</label>
+        <span class="fh">Quel type de personnes aiderait le plus votre équipe ?</span>
+        <textarea id="bprof" rows="2" placeholder="Ex : Jeunes adultes pour l'accueil, technicien son, personnes bilingues…"></textarea>
+      </div>
+      <div class="f" style="margin-bottom:0;">
+        <label class="fl" for="bdefi">Défis ou situations particulières dans l'équipe</label>
+        <span class="fh">Conflits, épuisement, manque de formation, etc. (information confidentielle)</span>
+        <textarea id="bdefi" rows="3" placeholder="Partagez ce que la direction pastorale devrait savoir…"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stitle">Notes additionnelles</div>
+      <div class="f" style="margin-bottom:0;">
+        <textarea id="notes" rows="3" placeholder="Tout autre élément à porter à l'attention de la direction…"></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ ÉCRAN DE CONFIRMATION ═══ -->
+  <div id="completion-screen" style="display:none;">
+    <div class="card" style="text-align:center;padding:32px 20px 28px;">
+      <div style="width:52px;height:52px;border-radius:50%;background:#eaf3de;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px;color:#27500a;">✓</div>
+      <div style="font-size:18px;font-weight:500;color:#1F3864;margin-bottom:8px;">Merci pour votre participation !</div>
+      <div id="completion-name" style="font-size:13px;color:#5f5e5a;margin-bottom:20px;"></div>
+      <div id="comp-success" style="display:none;font-size:13px;color:#27500a;background:#eaf3de;border-radius:8px;padding:10px 16px;margin-bottom:16px;">
+        &#10003;&nbsp; Vos réponses ont été enregistrées dans le tableau de bord CEUM.
+      </div>
+      <div id="comp-warn" style="display:none;font-size:13px;color:#633806;background:#faeeda;border-radius:8px;padding:10px 16px;margin-bottom:16px;">
+        L'envoi automatique a échoué. Utilisez les boutons ci-dessous pour transmettre vos réponses manuellement au Pasteur Kenol Belleus.
+      </div>
+      <div id="comp-fallback" style="display:none;margin-bottom:4px;">
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <button class="navbtn p" onclick="copyR()">Copier les réponses</button>
+          <button class="navbtn" onclick="window.print()">Imprimer / PDF</button>
+        </div>
+      </div>
+      <button onclick="showPage(6)" style="margin-top:18px;background:none;border:none;font-size:12px;color:#8a8880;cursor:pointer;text-decoration:underline;font-family:inherit;">&#8592; Modifier mes réponses</button>
+    </div>
+  </div>
+
+  <!-- ═══ NAVIGATION ═══ -->
+  <div class="navrow">
+    <button class="navbtn" id="btn-back" onclick="goBack()" style="visibility:hidden;">&#8592; Retour</button>
+    <button class="navbtn p" id="btn-next" onclick="goNext()">Suivant &#8594;</button>
+  </div>
+
+  <div class="footer">
+    <span>Complexe C.E.U.M &nbsp;&middot;&nbsp; Audit des départements 2026</span>
+    <span>À retourner au Pasteur Kenol Belleus</span>
+  </div>
+
+</div>
+<script>
+var cur = 1;
+var TOTAL = 6;
+var TITLES = ['Identification','Description du département','Bénévoles','Outils et technologies','Postes et engagement','Besoins et finalisation'];
+var multi = {moments:[],reucontenu:[],criteres:[],besoinsdepart:[],comm:[]};
+var sel = {sublead:null,presence:null,eng:null,abs:null,risk:null,pot:null};
+var volRatings = {};
+
+function showPage(n) {
+  document.getElementById('completion-screen').style.display='none';
+  document.querySelector('.navrow').style.display='';
+  document.querySelectorAll('.fp').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('fp'+n).classList.add('active');
+  document.getElementById('pfill').style.width=(n/TOTAL*100)+'%';
+  document.getElementById('plabel').textContent='Étape '+n+' sur '+TOTAL+' — '+TITLES[n-1];
+  document.querySelectorAll('.ps').forEach(function(d){
+    var dn=parseInt(d.getAttribute('data-n'));
+    d.classList.remove('on','done');
+    if(dn===n) d.classList.add('on');
+    else if(dn<n) d.classList.add('done');
+  });
+  document.querySelectorAll('.ps-line').forEach(function(l,i){
+    l.classList.toggle('done',i<n-1);
+  });
+  var bb=document.getElementById('btn-back');
+  bb.style.visibility=n===1?'hidden':'visible';
+  var bn=document.getElementById('btn-next');
+  if(n===TOTAL){
+    bn.textContent='Terminer \u2713';
+    bn.onclick=showCompletionScreen;
+  } else {
+    bn.textContent='Suivant →';
+    bn.onclick=goNext;
+  }
+  if(n===3) syncResponsableRow();
+  if(n===4) refreshAisanceSection();
+  window.scrollTo(0,0);
+}
+
+var SHEETS_URL='https://script.google.com/macros/s/AKfycbxOLr6WVYcWrtGzsUVgLKoLakBy9x1H0OZ89vnfFO0-lud7K1wH3pT_Aw00L5hAxPcM/exec';
+
+function buildData(){
+  var volsArr=[];
+  document.querySelectorAll('#vol-list .vol-card').forEach(function(c){
+    var nom=c.querySelector('.vol-name').value.trim();
+    if(!nom) return;
+    volsArr.push(nom+' | '+(c.querySelector('.vol-status').value||'\u2014')+' | '+(c.querySelector('.vol-role').value.trim()||'\u2014'));
+  });
+  var aVals=Object.values(volRatings).filter(function(v){return v>0;});
+  var aAvg=aVals.length?(aVals.reduce(function(a,b){return a+b;},0)/aVals.length).toFixed(1)+'/5':'\u2014';
+  var slInfo=sel.sublead||'\u2014';
+  if(sel.sublead==='oui'&&gv('sublead-oui-txt')) slInfo+=' \u2014 '+gv('sublead-oui-txt');
+  if(sel.sublead==='potentiel'&&gv('sublead-pot-txt')) slInfo+=' \u2014 '+gv('sublead-pot-txt');
+  return {
+    dept:gv('dept')||'\u2014',resp:gv('resp')||'\u2014',dat:gv('dat')||'\u2014',
+    mission:gv('mission')||'\u2014',
+    moments:multi.moments.join(', ')+(gv('moments-autre-txt')?' | '+gv('moments-autre-txt'):''),
+    freqreu:gv('freqreu')||'\u2014',
+    reucontenu:multi.reucontenu.join(', ')+(gv('reucontenu-autre-txt')?' | '+gv('reucontenu-autre-txt'):''),
+    criteres:multi.criteres.join(', ')+(gv('criteres-autre-txt')?' | '+gv('criteres-autre-txt'):''),
+    objectif:gv('objectif')||'\u2014',
+    besoinsdepart:multi.besoinsdepart.join(', ')+(gv('besoinsdepart-autre-txt')?' | '+gv('besoinsdepart-autre-txt'):''),
+    sublead:slInfo,
+    benevoles:volsArr.join(' / '),
+    benevoles_resume:document.getElementById('ctot').textContent+' b\u00e9n\u00e9voles \u2014 '+document.getElementById('cpct').textContent+' actifs',
+    gestlist:(gv('gestlist')||'\u2014')+(gv('gestlist_outil')?' \u2014 '+gv('gestlist_outil'):''),
+    comm:multi.comm.join(', ')||'\u2014',
+    planif:(gv('planif')||'\u2014')+(gv('planif_outil')?' \u2014 '+gv('planif_outil'):''),
+    presence:sel.presence||'\u2014',autresout:gv('autresout')||'\u2014',aisance_avg:aAvg,
+    np:gv('np')||'0',nv:gv('nv')||'0',vacl:gv('vacl')||'\u2014',renfl:gv('renfl')||'\u2014',
+    eng:sel.eng||'\u2014',abs:sel.abs||'\u2014',risk:sel.risk||'\u2014',pot:sel.pot||'\u2014',
+    burg:gv('burg')||'\u2014',bprof:gv('bprof')||'\u2014',bdefi:gv('bdefi')||'\u2014',notes:gv('notes')||'\u2014'
+  };
+}
+
+function showCompletionScreen(){
+  var btn=document.getElementById('btn-next');
+  btn.textContent='Envoi\u2026';
+  btn.disabled=true;
+  fetch(SHEETS_URL,{method:'POST',body:JSON.stringify(buildData()),headers:{'Content-Type':'text/plain;charset=utf-8'}})
+    .then(function(r){return r.json();})
+    .then(function(res){_doShowCompletion(res.status==='ok');})
+    .catch(function(){_doShowCompletion(false);});
+}
+
+function _doShowCompletion(sent){
+  document.querySelectorAll('.fp').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('completion-screen').style.display='block';
+  document.querySelector('.navrow').style.display='none';
+  var dept=gv('dept')||'\u2014',resp=gv('resp')||'\u2014';
+  document.getElementById('completion-name').textContent='D\u00e9partement\u00a0: '+dept+'\u2002\u00b7\u2002Responsable\u00a0: '+resp;
+  document.getElementById('pfill').style.width='100%';
+  document.querySelectorAll('.ps').forEach(function(d){d.classList.remove('on');d.classList.add('done');});
+  document.querySelectorAll('.ps-line').forEach(function(l){l.classList.add('done');});
+  document.getElementById('plabel').textContent='Formulaire compl\u00e9t\u00e9 \u2013 Merci !';
+  document.getElementById('comp-success').style.display=sent?'block':'none';
+  document.getElementById('comp-warn').style.display=sent?'none':'block';
+  document.getElementById('comp-fallback').style.display=sent?'none':'block';
+  window.scrollTo(0,0);
+}
+
+function validate(n) {
+  var ok=true;
+  if(n===1){
+    var d=document.getElementById('dept').value;
+    var r=document.getElementById('resp').value.trim();
+    var dt=document.getElementById('dat').value;
+    document.getElementById('err-dept').style.display=d?'none':'block';
+    document.getElementById('err-resp').style.display=r?'none':'block';
+    document.getElementById('err-dat').style.display=dt?'none':'block';
+    if(!d||!r||!dt) ok=false;
+  }
+  if(n===2){
+    var m=document.getElementById('mission').value.trim();
+    document.getElementById('err-mission').style.display=m?'none':'block';
+    if(!m) ok=false;
+  }
+  return ok;
+}
+
+function goNext(){if(validate(cur)&&cur<TOTAL){cur++;showPage(cur);}}
+function goBack(){if(cur>1){cur--;showPage(cur);}}
+
+function toggleMulti(g,btn){
+  var val=btn.textContent.trim();
+  var arr=multi[g];
+  var idx=arr.indexOf(val);
+  if(idx>-1){arr.splice(idx,1);btn.classList.remove('on');}
+  else{arr.push(val);btn.classList.add('on');}
+}
+
+function toggleMultiWithText(g,taId,btn){
+  toggleMulti(g,btn);
+  var ta=document.getElementById(taId);
+  if(ta) ta.style.display=btn.classList.contains('on')?'block':'none';
+}
+
+function pickSubleadPill(val,btn){
+  btn.closest('.pills').querySelectorAll('.pill').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  sel.sublead=val;
+  document.getElementById('sublead-oui-txt').style.display=(val==='oui')?'block':'none';
+  document.getElementById('sublead-pot-txt').style.display=(val==='potentiel')?'block':'none';
+}
+
+function pickPill(g,btn){
+  btn.closest('.pills').querySelectorAll('.pill').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  sel[g]=btn.textContent.trim();
+}
+
+function rate(g,btn){
+  document.querySelectorAll('#rg-'+g+' .rb').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  sel[g]=btn.textContent.trim();
+}
+
+function refreshAisanceSection(){
+  var container=document.getElementById('aisance-vol-rows');
+  var cards=document.querySelectorAll('#vol-list .vol-card');
+  var rows='';var count=0;
+  cards.forEach(function(c){
+    var nom=c.querySelector('.vol-name').value.trim();
+    var role=c.querySelector('.vol-role').value.trim();
+    if(!nom) return;
+    count++;
+    var label=nom+(role?' \u2014 '+role:'');
+    var key=nom+'__'+count;
+    var btns=[1,2,3,4,5].map(function(n){
+      var isOn=(volRatings[key]===n)?' on':'';
+      return '<button class="rb'+isOn+'" type="button" onclick="rateVol(\''+key+'\','+n+',this)">'+n+'</button>';
+    }).join('');
+    rows+='<div class="aisance-row"><span class="aisance-label">'+label+'</span><div class="rg" style="flex-shrink:0;">'+btns+'</div></div>';
+  });
+  if(count===0){
+    rows='<div style="font-size:12px;color:#8a8880;padding:8px 0;font-style:italic;">Aucun b\u00e9n\u00e9vole inscrit \u00e0 l\u2019\u00e9tape 3. Retournez \u00e0 l\u2019\u00e9tape pr\u00e9c\u00e9dente pour les ajouter.</div>';
+  }
+  container.innerHTML=rows;
+  updateAisanceAvg();
+}
+
+function rateVol(key,val,btn){
+  var row=btn.closest('.aisance-row');
+  row.querySelectorAll('.rb').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  volRatings[key]=val;
+  updateAisanceAvg();
+}
+
+function updateAisanceAvg(){
+  var vals=Object.values(volRatings).filter(function(v){return v>0;});
+  var el=document.getElementById('aisance-avg');
+  var el2=document.getElementById('aisance-etat');
+  if(!vals.length){
+    el.textContent='\u2014';
+    el2.textContent='\u2014';el2.style.background='#f1efe8';el2.style.color='#5f5e5a';
+    return;
+  }
+  var avg=vals.reduce(function(a,b){return a+b;},0)/vals.length;
+  el.textContent=avg.toFixed(1)+' / 5';
+  if(avg>=4){el2.textContent='Tr\u00e8s \u00e0 l\u2019aise';el2.style.background='#eaf3de';el2.style.color='#27500a';}
+  else if(avg>=3){el2.textContent='\u00c0 l\u2019aise';el2.style.background='#faeeda';el2.style.color='#633806';}
+  else if(avg>=2){el2.textContent='Peu \u00e0 l\u2019aise';el2.style.background='#faeeda';el2.style.color='#633806';}
+  else{el2.textContent='Soutien requis';el2.style.background='#fcebeb';el2.style.color='#791f1f';}
+}
+
+function volRow(){
+  return '<div class="vol-card"><div class="vol-top"><input type="text" class="vol-name" placeholder="Nom complet" oninput="updateSummary()"><button class="vol-rm" type="button" onclick="removeVol(this)">&times;</button></div><div class="vol-bottom"><select class="vol-status" onchange="updateSummary()"><option value="">Statut</option><option>Actif</option><option>Occasionnel</option><option>Inactif</option><option>En formation</option></select><input type="text" class="vol-role" placeholder="Rôle / poste"></div></div>';
+}
+
+function responsableRow(nom){
+  return '<div class="vol-card" data-is-resp="1" style="border-color:#c9a84c;background:#fdfaf3;">'
+    +'<div class="vol-top">'
+    +'<input type="text" class="vol-name" value="'+(nom||'')+'" readonly placeholder="Nom du responsable" style="font-weight:500;color:#1F3864;background:#fdfaf3;cursor:default;" oninput="updateSummary()">'
+    +'<span style="font-size:10px;font-weight:500;background:#B8952A;color:white;padding:2px 8px;border-radius:10px;white-space:nowrap;flex-shrink:0;">Responsable</span>'
+    +'</div>'
+    +'<div class="vol-bottom">'
+    +'<select class="vol-status" onchange="updateSummary()"><option value="">Statut</option><option selected>Actif</option><option>Occasionnel</option><option>Inactif</option><option>En formation</option></select>'
+    +'<input type="text" class="vol-role" value="Responsable" readonly style="color:#1F3864;background:#fdfaf3;cursor:default;">'
+    +'</div></div>';
+}
+
+function addVol(){
+  var list=document.getElementById('vol-list');
+  list.insertAdjacentHTML('beforeend',volRow());
+  list.lastElementChild.querySelector('.vol-name').focus();
+}
+
+function removeVol(btn){btn.closest('.vol-card').remove();updateSummary();}
+
+function syncResponsableRow(){
+  var resp=document.getElementById('resp').value.trim();
+  var firstCard=document.querySelector('#vol-list .vol-card[data-is-resp="1"]');
+  if(!firstCard) return;
+  var nameField=firstCard.querySelector('.vol-name');
+  if(nameField) nameField.value=resp||'';
+  updateSummary();
+}
+
+function updateSummary(){
+  var cards=document.querySelectorAll('#vol-list .vol-card');
+  var total=0,actifs=0;
+  cards.forEach(function(c){
+    var nom=c.querySelector('.vol-name').value.trim();
+    if(nom){total++;if(c.querySelector('.vol-status').value==='Actif')actifs++;}
+  });
+  document.getElementById('ctot').textContent=total;
+  var pct=total>0?Math.round(actifs/total*100):null;
+  document.getElementById('cpct').textContent=pct!==null?pct+'%':'—';
+  var el=document.getElementById('cetat');
+  if(total===0){el.textContent='—';el.style.background='#f1efe8';el.style.color='#5f5e5a';}
+  else if(pct>=70){el.textContent='En bonne santé';el.style.background='#eaf3de';el.style.color='#27500a';}
+  else if(pct>=50){el.textContent='À surveiller';el.style.background='#faeeda';el.style.color='#633806';}
+  else{el.textContent='Attention requise';el.style.background='#fcebeb';el.style.color='#791f1f';}
+}
+
+function gv(id){return(document.getElementById(id)||{}).value||'';}
+
+function copyR(){
+  var dept=gv('dept')||'—',resp=gv('resp')||'—';
+  var vols=['Département\tResponsable\tNom\tStatut\tRôle / poste'];
+  var tot=0,act=0;
+  document.querySelectorAll('#vol-list .vol-card').forEach(function(c){
+    var nom=c.querySelector('.vol-name').value.trim();
+    if(!nom)return;
+    tot++;
+    var st=c.querySelector('.vol-status').value||'—';
+    if(st==='Actif')act++;
+    vols.push(dept+'\t'+resp+'\t'+nom+'\t'+st+'\t'+(c.querySelector('.vol-role').value.trim()||'—'));
+  });
+  var pct=tot>0?Math.round(act/tot*100)+'%':'—';
+  var lines=[
+    '=== AUDIT DÉPARTEMENTS — COMPLEXE C.E.U.M 2026 ===','',
+    'DÉPARTEMENT : '+dept,'RESPONSABLE : '+resp,'DATE : '+(gv('dat')||'—'),'',
+    '--- 1. DESCRIPTION DU DÉPARTEMENT ---',
+    'Mission : '+(gv('mission')||'—'),
+    'Moments de service : '+(multi.moments.join(', ')||'—')+(gv('moments-autre-txt')?' | Précision : '+gv('moments-autre-txt'):''),
+    'Fréquence réunions : '+(gv('freqreu')||'—'),
+    'Contenu réunions : '+(multi.reucontenu.join(', ')||'—')+(gv('reucontenu-autre-txt')?' | Précision : '+gv('reucontenu-autre-txt'):''),
+    'Critères adhésion : '+(multi.criteres.join(', ')||'—')+(gv('criteres-autre-txt')?' | Précision : '+gv('criteres-autre-txt'):''),
+    'Objectif septembre : '+(gv('objectif')||'—'),
+    'Besoins du département : '+(multi.besoinsdepart.join(', ')||'—')+(gv('besoinsdepart-autre-txt')?' | Précision : '+gv('besoinsdepart-autre-txt'):''),
+    'Sous-responsable : '+(sel.sublead||'—')+(sel.sublead==='oui'&&gv('sublead-oui-txt')?' — '+gv('sublead-oui-txt'):sel.sublead==='potentiel'&&gv('sublead-pot-txt')?' — '+gv('sublead-pot-txt'):''),'',
+    '--- 2. LISTE NOMINATIVE DES BÉNÉVOLES ---',
+    vols.join('\n'),'',
+    'Résumé : '+tot+' bénévole(s) — '+pct+' actifs','',
+    '--- 3. OUTILS ET TECHNOLOGIES ---',
+    'Gestion liste : '+(gv('gestlist')||'—')+(gv('gestlist_outil')?' — '+gv('gestlist_outil'):''),
+    'Communication : '+(multi.comm.join(', ')||'—'),
+    'Planification : '+(gv('planif')||'—')+(gv('planif_outil')?' — '+gv('planif_outil'):''),
+    'Suivi présence : '+(sel.presence||'—'),
+    'Autres outils : '+(gv('autresout')||'—'),
+    'Aisance technologique (par bénévole) :',
+    Object.keys(volRatings).length>0?Object.keys(volRatings).map(function(k){return '  '+k.replace(/__\d+$/,'')+' : '+volRatings[k]+'/5';}).join('\n'):'—',
+    'Moyenne aisance équipe : '+(function(){var v=Object.values(volRatings).filter(function(x){return x>0;});return v.length?'~'+(v.reduce(function(a,b){return a+b;},0)/v.length).toFixed(1)+'/5':'—';}()),'',
+    '--- 4. POSTES ET LACUNES ---',
+    'Postes distincts : '+(gv('np')||'0'),'Postes vacants : '+(gv('nv')||'0'),
+    'Détail postes vacants :',gv('vacl')||'—',
+    'Postes en sous-effectif :',gv('renfl')||'—','',
+    '--- 5. ENGAGEMENT ---',
+    'Engagement (1-5) : '+(sel.eng||'—'),
+    'Absences sans préavis : '+(sel.abs||'—'),
+    'Bénévoles à risque : '+(sel.risk||'—'),
+    'Potentiel leadership : '+(sel.pot||'—'),'',
+    '--- 6. BESOINS ET PRIORITÉS ---',
+    'Besoin urgent : '+(gv('burg')||'—'),
+    'Profils recherchés : '+(gv('bprof')||'—'),
+    'Défis : '+(gv('bdefi')||'—'),'',
+    '--- 7. NOTES ---',gv('notes')||'—','',
+    '========================================'
+  ];
+  var txt=lines.join('\n');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){alert('Réponses copiées !\nCollez-les dans un email ou Excel.');}).catch(function(){prompt('Copiez :',txt);});
+  } else {prompt('Copiez :',txt);}
+}
+
+document.getElementById('dat').value=new Date().toISOString().split('T')[0];
+document.getElementById('vol-list').insertAdjacentHTML('beforeend',responsableRow(''));
+for(var i=0;i<4;i++){document.getElementById('vol-list').insertAdjacentHTML('beforeend',volRow());}
+updateSummary();
+showPage(1);
+</script>
+</body>
+</html>
